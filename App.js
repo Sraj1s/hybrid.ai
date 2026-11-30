@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {SafeAreaView,ScrollView,View,Text,TextInput,Pressable,StyleSheet} from 'react-native';
+import {ScrollView,View,Text,TextInput,Pressable,StyleSheet} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {supabase} from './supabase';
 import {Ionicons} from '@expo/vector-icons';
 const {buildPlan}=require('./engine');
