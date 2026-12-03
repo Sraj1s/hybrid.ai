@@ -576,3 +576,395 @@ module.exports=[
     "requiresCoach": true
   }
 ];
+module.exports.push(...[
+  {
+    "name": "Incline push-up",
+    "pattern": "push",
+    "muscles": [
+      "chest",
+      "triceps"
+    ],
+    "tags": [
+      "Muscle",
+      "Strength"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Use a stable elevated surface; keep body aligned.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Dumbbell bench press",
+    "pattern": "push",
+    "muscles": [
+      "chest",
+      "triceps"
+    ],
+    "tags": [
+      "Muscle",
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "intermediate",
+    "instruction": "Use controlled range and a manageable load.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Seated dumbbell shoulder press",
+    "pattern": "push",
+    "muscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "tags": [
+      "Muscle",
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "intermediate",
+    "instruction": "Keep ribs down and press within comfortable range.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Chest-supported dumbbell row",
+    "pattern": "pull",
+    "muscles": [
+      "upper back",
+      "biceps"
+    ],
+    "tags": [
+      "Muscle",
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "intermediate",
+    "instruction": "Support chest on bench and pull without jerking.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Seated leg curl",
+    "pattern": "hinge",
+    "muscles": [
+      "hamstrings"
+    ],
+    "tags": [
+      "Muscle",
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "beginner",
+    "instruction": "Adjust machine and bend knees slowly.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Hip thrust",
+    "pattern": "hinge",
+    "muscles": [
+      "glutes"
+    ],
+    "tags": [
+      "Muscle",
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "intermediate",
+    "instruction": "Use stable bench and avoid excessive back extension.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Low step-up",
+    "pattern": "single-leg",
+    "muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "tags": [
+      "Strength",
+      "Agility"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Use a stable low step and support as needed.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Reverse lunge",
+    "pattern": "single-leg",
+    "muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "tags": [
+      "Strength",
+      "Muscle"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "intermediate",
+    "instruction": "Step back and lower with control.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Seated calf raise",
+    "pattern": "ankle",
+    "muscles": [
+      "calves"
+    ],
+    "tags": [
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "beginner",
+    "instruction": "Raise and lower heels slowly.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Tibialis raise against wall",
+    "pattern": "ankle",
+    "muscles": [
+      "anterior shin"
+    ],
+    "tags": [
+      "Strength",
+      "Mobility"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Lean against wall and lift toes with heels grounded.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Pallof press",
+    "pattern": "core",
+    "muscles": [
+      "abdominals"
+    ],
+    "tags": [
+      "Strength"
+    ],
+    "equipment": [
+      "Gym"
+    ],
+    "level": "intermediate",
+    "instruction": "Resist cable rotation while pressing hands forward.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Forearm plank",
+    "pattern": "core",
+    "muscles": [
+      "abdominals"
+    ],
+    "tags": [
+      "Strength"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "intermediate",
+    "instruction": "Maintain alignment and breathe normally.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Brisk walking",
+    "pattern": "aerobic",
+    "muscles": [
+      "whole body"
+    ],
+    "tags": [
+      "Endurance"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Build pace gradually while retaining conversational effort.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Easy jogging",
+    "pattern": "aerobic",
+    "muscles": [
+      "legs"
+    ],
+    "tags": [
+      "Endurance",
+      "Speed"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "intermediate",
+    "instruction": "Use a comfortable pace on a safe surface; walk as needed.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Standing hip circles",
+    "pattern": "mobility",
+    "muscles": [
+      "hips"
+    ],
+    "tags": [
+      "Mobility",
+      "Flexibility"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Hold support and move gently.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Open book rotation",
+    "pattern": "mobility",
+    "muscles": [
+      "upper back"
+    ],
+    "tags": [
+      "Mobility",
+      "Flexibility"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Lie on side and rotate gently through comfortable range.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Supported tandem stance",
+    "pattern": "balance",
+    "muscles": [
+      "ankle",
+      "hips"
+    ],
+    "tags": [
+      "Agility",
+      "Mobility"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "beginner",
+    "instruction": "Stand heel to toe near stable support.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Low amplitude skipping drill",
+    "pattern": "coordination",
+    "muscles": [
+      "legs"
+    ],
+    "tags": [
+      "Speed",
+      "Agility"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "intermediate",
+    "instruction": "Use small controlled skips on a clear surface.",
+    "requiresCoach": false,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Low pogo hops",
+    "pattern": "power",
+    "muscles": [
+      "calves",
+      "legs"
+    ],
+    "tags": [
+      "Power",
+      "Speed"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "advanced",
+    "instruction": "Use coached low amplitude hops with controlled landings.",
+    "requiresCoach": true,
+    "evidence": "general-principles; individual review pending"
+  },
+  {
+    "name": "Countermovement jump",
+    "pattern": "power",
+    "muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "tags": [
+      "Power"
+    ],
+    "equipment": [
+      "Gym",
+      "Home",
+      "None"
+    ],
+    "level": "advanced",
+    "instruction": "Practice coached takeoff and soft landing in a clear area.",
+    "requiresCoach": true,
+    "evidence": "general-principles; individual review pending"
+  }
+]);
