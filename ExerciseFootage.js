@@ -5,6 +5,8 @@ import { styles } from './theme';
 const clips = {
   'bodyweight squat': ['Squats.gif', 'e/e6'],
   'push-up': ['Pushups.gif', '8/8f'],
+  'low step-up': ['Step_up-CDC_strength_training_for_older_adults.gif', 'c/ca', true],
+  'supported calf raise': ['Toe_stand-CDC_strength_training_for_older_adults.gif', '1/10', true],
 };
 
 export default function ExerciseFootage({ name, children }) {
@@ -13,7 +15,7 @@ export default function ExerciseFootage({ name, children }) {
   const clip = clips[name.toLowerCase()];
   if (!clip) return children;
 
-  const [file, directory] = clip;
+  const [file, directory, cdc] = clip;
   const source = 'https://commons.wikimedia.org/wiki/File:' + file;
   const uri = 'https://upload.wikimedia.org/wikipedia/commons/' + directory + '/' + file;
   const open = url => Linking.openURL(url).catch(() => setFailed(true));
@@ -32,8 +34,10 @@ export default function ExerciseFootage({ name, children }) {
       </Pressable>
       {failed && <Text style={styles.muted}>Footage could not load. You can try opening the original.</Text>}
       <View style={styles.grid}>
-        <Text accessibilityRole="link" onPress={() => open(source)} style={styles.accent}>{file} by Wensceslao</Text>
-        <Text accessibilityRole="link" onPress={() => open('https://creativecommons.org/licenses/by-sa/4.0/')} style={styles.accent}>CC BY-SA 4.0</Text>
+        <Text accessibilityRole="link" onPress={() => open(source)} style={styles.accent}>{cdc ? 'CDC demonstration' : 'Footage by Wensceslao'}</Text>
+        {cdc ? <Text style={styles.muted}>Public domain</Text> : (
+          <Text accessibilityRole="link" onPress={() => open('https://creativecommons.org/licenses/by-sa/4.0/')} style={styles.accent}>CC BY-SA 4.0</Text>
+        )}
       </View>
     </View>
   );

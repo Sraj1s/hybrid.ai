@@ -1,21 +1,23 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Counter } from './VisualControls';
-const { readSet } = require('./workoutSets');
+const { readSet, readHold } = require('./workoutSets');
 
-export default function WorkoutSetEditor({ entry, update, onRest, styles, disabled }) {
+export default function WorkoutSetEditor({ entry, update, onRest, styles, disabled, hold, bodyweightOnly }) {
   const sets = entry?.setDetails ?? [];
-  const next = readSet(entry?.reps, entry?.kg);
+  const next = hold ? readHold(entry?.seconds) : readSet(entry?.reps, bodyweightOnly ? 0 : entry?.kg);
   return (
     <View style={{ gap: 12 }}>
       <Text style={styles.label}>SET {sets.length + 1}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}>
-          <Counter label="Reps" value={entry?.reps} onChange={value => update('reps', value)} />
+          {hold
+            ? <Counter label="Hold (seconds)" value={entry?.seconds} step={5} onChange={value => update('seconds', value)} />
+            : <Counter label="Reps" value={entry?.reps} onChange={value => update('reps', value)} />}
         </View>
-        <View style={{ flex: 1 }}>
+        {!hold && !bodyweightOnly && <View style={{ flex: 1 }}>
           <Counter label="Load (kg)" value={entry?.kg} step={0.5} onChange={value => update('kg', value)} />
-        </View>
+        </View>}
       </View>
       <Pressable
         accessibilityRole="button"
@@ -27,7 +29,7 @@ export default function WorkoutSetEditor({ entry, update, onRest, styles, disabl
       </Pressable>
       {sets.map((set, index) => (
         <View key={index} style={styles.listRow}>
-          <Text style={styles.text}>Set {index + 1} · {set.reps} reps · {set.kg} kg</Text>
+          <Text style={styles.text}>Set {index + 1} · {hold ? set.seconds + 's' : set.reps + ' reps' + (bodyweightOnly ? '' : ' · ' + set.kg + ' kg')}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={'Remove set ' + (index + 1)}

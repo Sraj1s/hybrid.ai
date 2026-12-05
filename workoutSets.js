@@ -8,9 +8,19 @@ function readSet(reps, kg) {
   return { reps: repCount, kg: load };
 }
 
+function readHold(value) {
+  const seconds = Number(value);
+  return /^\d+$/.test(String(value).trim()) && Number.isSafeInteger(seconds) && seconds > 0
+    ? { seconds }
+    : null;
+}
+
 function workoutEntries(entries) {
   return Object.fromEntries(Object.entries(entries).flatMap(([name, entry]) => {
     const sets = entry.setDetails || [];
+    if (sets.length && sets.every(set => Object.hasOwn(set, 'seconds'))) {
+      return [[name, { setDetails: sets, sets: String(sets.length) }]];
+    }
     if (sets.length) {
       return [[name, {
         setDetails: sets,
@@ -24,4 +34,4 @@ function workoutEntries(entries) {
   }));
 }
 
-module.exports = { readSet, workoutEntries };
+module.exports = { readSet, readHold, workoutEntries };

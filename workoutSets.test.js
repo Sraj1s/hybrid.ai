@@ -29,3 +29,13 @@ test('mixed loads do not qualify for progression and uniform legacy sets still d
   assert.match(advice(mixed), /Maintain current workload/);
   assert.match(advice(legacy), /smallest available load increase/);
 });
+
+test('keeps each isometric hold measured in seconds', () => {
+  const { readHold } = require('./workoutSets');
+  assert.equal(readHold('0'), null);
+  assert.equal(readHold('12.5'), null);
+  const setDetails = [readHold('15'), readHold('20')];
+  assert.deepEqual(workoutEntries({ Plank: { setDetails } }), {
+    Plank: { sets: '2', setDetails: [{ seconds: 15 }, { seconds: 20 }] },
+  });
+});
