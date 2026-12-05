@@ -16,6 +16,31 @@ const landingPractice = {
   instruction: 'Rise tall, then quickly settle into a shallow athletic stance without leaving the floor. Pause and reset.',
 };
 
+const warmUp = [
+  {
+    name: 'Easy walk or march',
+    instruction: 'Gradually pick up the pace while keeping conversation easy.',
+    estimatedMinutes: 3,
+  },
+  {
+    name: 'Dynamic mobility',
+    instruction: 'Alternate ankle rocks, hip hinges, shallow squats and arm circles. Move smoothly through a comfortable range.',
+    estimatedMinutes: 3,
+  },
+  {
+    name: 'Rehearse today’s movements',
+    instruction: 'Practice easy unloaded reps of the first lower- and upper-body movements. Rehearse the landing stance before jumping.',
+    estimatedMinutes: 2,
+  },
+].map(drill => ({
+  ...drill,
+  pattern: 'mobility',
+  block: 'Warm-up',
+  equipment: ['Gym', 'Home', 'None'],
+  level: 'beginner',
+  suggestion: drill.estimatedMinutes + ' minutes at an easy pace',
+}));
+
 function buildPlan(profile) {
   if (profile?.restriction !== 'No') return { status: 'review', days: [] };
   const sessions = Number(profile.days);
@@ -35,12 +60,12 @@ function buildPlan(profile) {
   const days = Array.from({ length: sessions }, (_, index) => {
     const training = index % 2 === 0 || sessions === 2;
     const cycle = sessions === 2 ? index : Math.floor(index / 2);
-    const details = [];
-    let used = 8;
+    const details = training ? [...warmUp] : [];
+    let used = training ? warmUp.reduce((total, drill) => total + drill.estimatedMinutes, 0) : 0;
 
-    function add(exercise, block, budget, suggestion, restSeconds) {
+    function add(exercise, block, budget, suggestion, restSeconds, repTarget) {
       if (!exercise || budget < 3 || used + budget > duration) return;
-      details.push({ ...exercise, block: block[0].toUpperCase() + block.slice(1), suggestion, restSeconds, estimatedMinutes: budget });
+      details.push({ ...exercise, block: block[0].toUpperCase() + block.slice(1), suggestion, restSeconds, repTarget, estimatedMinutes: budget });
       used += budget;
     }
     function pick(pattern) {
@@ -58,7 +83,7 @@ function buildPlan(profile) {
           name: 'Small squat jump and stick',
           pattern: 'power',
           level: 'intermediate',
-          instruction: 'Use a small jump on a clear surface. Land quietly on both feet, pause in a shallow squat and reset. Stop if the landings become unstable.',
+          instruction: 'Use a small jump on a clear surface. Land quietly on both feet, pause in a shallow squat and reset. Switch to the no-jump landing drill if you are new to jumps or cannot land quietly and steadily. Stop if you feel pain.',
         };
         add(landing, 'Plyometrics', 4, '2 sets of 3 small jumps with a full reset. Rest 90–120 seconds.', 90);
       }
@@ -73,7 +98,8 @@ function buildPlan(profile) {
           : block === 'strength'
             ? '2 sets of 5–8 controlled reps. Leave 2–3 reps in reserve. Rest 2 minutes.'
             : '2–3 sets of 8–15 controlled reps. Leave 2–3 reps in reserve.';
-        add(exercise, block, budget, suggestion, block === 'strength' ? 120 : 90);
+        const repTarget = beginner ? 12 : block === 'strength' ? 8 : 15;
+        add(exercise, block, budget, suggestion, block === 'strength' ? 120 : 90, repTarget);
       }
       add(hold, 'Isometrics', 3, '2 sets of 15–25 seconds. Breathe throughout. For side plank, hold on each side.', 60);
       if (sessions === 2) {
@@ -81,11 +107,13 @@ function buildPlan(profile) {
         add(pick('aerobic'), 'Conditioning', aerobic, aerobic + ' minutes at conversational effort');
       }
     } else {
-      const aerobic = Math.min(30, duration - 12);
+      add(warmUp[0], 'Warm-up', 3, warmUp[0].suggestion);
+      add(warmUp[1], 'Warm-up', 3, warmUp[1].suggestion);
+      const aerobic = Math.min(30, duration - used - 6);
       add(pick('aerobic'), 'Conditioning', aerobic, aerobic + ' minutes at conversational effort');
       add(pick('balance'), 'Balance', 3, '1–2 rounds of 20–30 seconds per side');
     }
-    add(pick('mobility'), 'Mobility', 3, '1–2 gentle rounds through a comfortable range');
+    add(pick('mobility'), 'Cool-down mobility', 3, 'Optional easy mobility or gentle stretches through a comfortable range.');
     return {
       day: index + 1,
       focus: training ? 'Full-body resistance and athletic power' : 'Aerobic and movement foundations',

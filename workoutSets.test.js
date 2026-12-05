@@ -25,9 +25,11 @@ test('mixed loads do not qualify for progression and uniform legacy sets still d
   const today = '2026-12-05';
   const recovery = { kind: 'recovery', day: today, payload: { energy: 4, sleep: 8, soreness: 1 } };
   const workout = (day, entry) => ({ kind: 'workout', day, payload: { ...completion, entries: { Squat: entry } } });
-  const advice = entry => advise({ name: 'Squat', pattern: 'squat' }, [recovery, workout(today, entry), workout('2026-12-03', legacy)], { restriction: 'No' }, today);
+  const advice = (entry, repTarget) => advise({ name: 'Squat', pattern: 'squat', repTarget }, [recovery, workout(today, entry), workout('2026-12-03', legacy)], { restriction: 'No' }, today);
   assert.match(advice(mixed), /Maintain current workload/);
   assert.match(advice(legacy), /smallest available load increase/);
+  assert.match(advice({ ...legacy, reps: '8' }, 8), /smallest available load increase/);
+  assert.match(advice(legacy, 15), /Maintain current workload/);
 });
 
 test('keeps each isometric hold measured in seconds', () => {

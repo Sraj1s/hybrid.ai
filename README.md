@@ -34,7 +34,21 @@ by Ralff Nestor Nacor under [CC BY-SA 4.0](https://creativecommons.org/licenses/
 
 ## Athletic training plans
 
-Full-body sessions begin with low-volume power practice, followed by strength
-and hypertrophy work and timed isometrics. Beginners use a no-jump landing
-drill. The strength and power structure is informed by the [ACSM resistance
-training position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/).
+Full-body sessions begin with eight minutes of easy movement, dynamic mobility
+and unloaded rehearsal. After that come landing practice or low-volume jumps,
+strength work, muscle-building sets and timed isometrics. Conditioning sessions
+also begin with easy movement and mobility. Gentle stretching can go at the end
+when time allows.
+
+- The [ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/) supports
+  resistance training for strength and muscle gain. Short starter sessions
+  leave less room for weekly muscle-building volume.
+- [Plyometric training research](https://pubmed.ncbi.nlm.nih.gov/31136014/)
+  supports gains in jumping and sprint performance in healthy adults. The
+  app starts with a small dose and provides a no-jump option.
+- The [stretching review](https://pubmed.ncbi.nlm.nih.gov/26642915/) supports
+  dynamic movement before explosive work and finds that prolonged static
+  stretching can temporarily reduce performance.
+- A [sports injury prevention review](https://pubmed.ncbi.nlm.nih.gov/24100287/)
+  found more favorable results for strength and combined programs than for
+  stretching alone. Hybrid.ai's own program has not been tested for injury outcomes.

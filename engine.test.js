@@ -12,7 +12,8 @@ test('two day plan includes two resistance sessions',()=>assert.ok(buildPlan(sam
 test('athletic sessions pair explosive work with strength, muscle-building reps and holds', () => {
   const plan = buildPlan({ ...sample, experience: 'Intermediate', equipment: 'Gym' });
   for (const day of plan.days) {
-    assert.equal(day.details[0].block, 'Plyometrics');
+    assert.deepEqual(day.details.slice(0, 3).map(exercise => exercise.block), ['Warm-up', 'Warm-up', 'Warm-up']);
+    assert.equal(day.details[3].block, 'Plyometrics');
     assert.ok(day.details.some(exercise => exercise.block === 'Strength'));
     assert.ok(day.details.some(exercise => exercise.block === 'Hypertrophy'));
     assert.ok(day.details.some(exercise => exercise.block === 'Isometrics'));
@@ -22,8 +23,20 @@ test('athletic sessions pair explosive work with strength, muscle-building reps 
 
 test('beginner athletic sessions practice landings without prescribing jumps', () => {
   for (const day of buildPlan(sample).days) {
-    assert.equal(day.details[0].block, 'Landing prep');
+    assert.equal(day.details[3].block, 'Landing prep');
     assert.ok(day.details.every(exercise => exercise.block !== 'Plyometrics'));
     assert.ok(day.movements.includes('Side plank from knees'));
+  }
+});
+
+test('warm-up and workout blocks fit supported schedules and durations', () => {
+  for (const days of [2, 3, 4, 5]) {
+    for (const minutes of [30, 45, 60, 75, 90, 120]) {
+      for (const day of buildPlan({ ...sample, days, minutes }).days) {
+        assert.equal(day.details[0].block, 'Warm-up');
+        assert.equal(day.estimatedMinutes, day.details.reduce((sum, exercise) => sum + exercise.estimatedMinutes, 0));
+        assert.ok(day.estimatedMinutes <= minutes);
+      }
+    }
   }
 });
