@@ -17,6 +17,10 @@ test('workout tab renders its exercise navigation with a fresh workout', () => {
     __esModule: true,
     default: { createElement: (type, props, ...children) => {
       if (type === 'Text') labels.push(...children);
+      if (type === 'View' || type === 'ScrollView' || type === 'Pressable') {
+        assert.equal(children.flat(Infinity).some(child => typeof child === 'string' || typeof child === 'number'), false,
+          'Raw text must be wrapped in a Text component');
+      }
       return { type, props, children };
     } },
     useState: value => {
@@ -31,7 +35,7 @@ test('workout tab renders its exercise navigation with a fresh workout', () => {
     exports: output,
     require: name => {
       if (name === 'react') return react;
-      if (name === 'react-native') return { Text: 'Text', Animated: { Value: class {} } };
+      if (name === 'react-native') return { Text: 'Text', View: 'View', ScrollView: 'ScrollView', Pressable: 'Pressable', Animated: { Value: class {} } };
       if (name === './workoutSets' || name === './progression') return require(name);
       if (name === './theme') return { colors: {} };
       return {};
