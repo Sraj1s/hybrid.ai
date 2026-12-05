@@ -12,7 +12,8 @@ function advise(exercise,logs,profile,today){
  if(history.length<2||history[0].day===history[1].day)return 'Keep the current comfortable workload while building a consistent history.';
  const a=history[0].payload.entries[exercise.name],b=history[1].payload.entries[exercise.name];
  const good=history.every(l=>l.payload.pain==='No'&&l.payload.completed==='Yes'&&l.payload.effort==='Comfortable');
- if(!good||![a,b].every(v=>Number(v.sets)>0&&Number(v.reps)>=12&&v.kg!==undefined&&String(v.kg).trim()!==''&&Number.isFinite(Number(v.kg))&&Number(v.kg)>=0)||Number(a.kg)!==Number(b.kg)||Number(a.sets)!==Number(b.sets))return 'Maintain current workload; prioritize technique and consistent completion.';
+ const uniformLoad = [a,b].every(entry => !entry.setDetails?.length || entry.setDetails.every(set => set.kg === Number(entry.kg)));
+ if(!good||!uniformLoad||![a,b].every(v=>Number(v.sets)>0&&Number(v.reps)>=12&&v.kg!==undefined&&String(v.kg).trim()!==''&&Number.isFinite(Number(v.kg))&&Number(v.kg)>=0)||Number(a.kg)!==Number(b.kg)||Number(a.sets)!==Number(b.sets))return 'Maintain current workload; prioritize technique and consistent completion.';
  return Number(a.kg)>0?'Two comfortable sessions at the same load: consider the smallest available load increase next time, returning to the lower rep range.':'Two comfortable sessions: consider a small increase in difficulty only if technique remains controlled.';
 }
 module.exports={advise};

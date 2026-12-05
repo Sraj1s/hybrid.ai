@@ -1,14 +1,27 @@
 # Hybrid.ai
 
-Local-first Expo prototype for hybrid athletic coaching. Design: https://www.figma.com/design/9vZ9bPJlG2mFlPyyDhK7nX
+Expo application for hybrid athletic training, nutrition logging, and fitness education. Design: https://www.figma.com/design/9vZ9bPJlG2mFlPyyDhK7nX
 
 ## Run
 
 ```sh
-npm install
-npx expo install --fix
+npm ci
 npm test
+npm run typecheck
+npx expo-doctor
 npx expo start
 ```
 
-Use a compatible Expo Go version or development build. Prototype stores onboarding locally on device; do not enter sensitive medical details. No backend or AI keys required. Scheduling categories are illustrative, not validated exercise prescriptions. Nutrition, assessment scoring, exercise library, logo asset export and cloud sync are pending.
+Use a compatible Expo Go version or development build. Set
+`EXPO_PUBLIC_SUPABASE_KEY` in a local environment file to the existing Supabase
+project's publishable or anon key. Keep Gemini and Supabase service-role keys
+out of the mobile app. Profile and workout logs use Supabase. Nutrition targets
+are stored on-device. The automated coach tests mock Supabase and Gemini.
+
+## Exercise footage
+
+The player offers [Squats.gif](https://commons.wikimedia.org/wiki/File:Squats.gif)
+and [Pushups.gif](https://commons.wikimedia.org/wiki/File:Pushups.gif) by
+Wensceslao under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The files are unmodified and streamed from Wikimedia Commons. Android opens the
+original GIF externally. The built-in illustrations work offline.
