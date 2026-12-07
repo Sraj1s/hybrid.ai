@@ -25,7 +25,26 @@ function Training({session,onLogout}){
  {step===0&&<><Text style={styles.muted}>Build muscle. Move better. Get faster.</Text>{[['Strength + physique','barbell'],['Speed + power','flash'],['Mobility + recovery','body']].map(([x,icon])=><View key={x} style={[styles.card,{flexDirection:'row',alignItems:'center',gap:16}]}><Ionicons name={icon} size={32} color={colors.accent}/><Text style={styles.text}>{x}</Text></View>)}</>}
  {step===1&&<>{field('Age (18+)', 'age')}<Text style={styles.label}>Height unit</Text><View style={styles.grid}>{['cm','ft/in'].map(x=>choice(x,p.heightUnit===x,()=>change('heightUnit',x)))}</View>{p.heightUnit==='cm'?field('Height (cm)','height'):<>{field('Feet','feet')}{field('Inches','inches')}</>}{field('Weight (kg)','weight')}<Text style={styles.label}>Training experience</Text><View style={styles.grid}>{['Beginner','Intermediate','Advanced'].map(x=>choice(x,p.experience===x,()=>change('experience',x)))}</View><Text style={styles.label}>Pain, injury or medical restriction affecting exercise?</Text><View style={styles.grid}>{['Yes','No','Unsure'].map(x=>choice(x,p.restriction===x,()=>change('restriction',x)))}</View><Text style={styles.muted}>Prototype for adults. If yes or unsure, seek appropriate professional guidance before testing.</Text></>}
  {step===2&&<><Text style={styles.muted}>Choose 3 to 5 priorities.</Text><View style={styles.grid}>{goals.map(x=>choice(x,p.goals.includes(x),()=>change('goals',p.goals.includes(x)?p.goals.filter(y=>y!==x):p.goals.length<5?[...p.goals,x]:p.goals)))}</View><Text style={styles.label}>{p.goals.length} of 5 selected (minimum 3)</Text></>}
- {step===3&&<>{[['Training days','days',[2,3,4,5]],['Minutes per session','minutes',[30,45,60,75,90,120]],['Equipment','equipment',['Gym','Home','None']]].map(([label,k,options])=><View key={k}><Text style={styles.label}>{label}</Text><View style={styles.grid}>{options.map(x=>choice(String(x),p[k]===x,()=>change(k,x)))}</View></View>)}</>}
+ {step===3&&<>{[
+  ['Training days','days',[2,3,4,5]],
+  ['Time per workout','minutes',[30,45,60,75,90,120]],
+  ['Training setup','equipment',['Gym','Home','None']],
+ ].map(([label,k,options])=><View key={k} style={{gap:8}}>
+  <Text style={styles.label}>{label}</Text>
+  <View style={k==='minutes'?styles.grid:styles.choiceList}>
+   {options.map((value,index)=>{
+    const selected=p[k]===value;
+    if(k==='minutes')return choice(value+' min',selected,()=>change(k,value));
+    const title=k==='days'?value+' days a week':value==='None'?'Bodyweight only':value==='Home'?'Home setup':'Gym access';
+    const description=k==='equipment'?{Gym:'Gym machines and free weights',Home:'Space for at-home training',None:'Exercises using your own bodyweight'}[value]:null;
+    return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked:selected}} onPress={()=>change(k,value)}
+     style={[styles.choiceRow,index>0&&{borderTopWidth:1,borderColor:colors.border},selected&&styles.selected]}>
+     <View style={{flex:1,gap:3}}><Text style={styles.text}>{title}</Text>{description&&<Text style={styles.muted}>{description}</Text>}</View>
+     <Ionicons name={selected?'checkmark-circle':'ellipse-outline'} size={23} color={selected?colors.accent:colors.muted}/>
+    </Pressable>;
+   })}
+  </View>
+ </View>)}</>}
  {step===4&&<><Text style={styles.muted}>Optional existing measurements only. No new physical tests required in this prototype.</Text>{['Push-ups (reps)','20m sprint (seconds)','Broad jump (cm)','Single-leg balance (seconds)'].map(k=><View key={k}><Text style={styles.label}>{k}</Text><TextInput style={styles.input} keyboardType="decimal-pad" value={p.baseline[k]||''} onChangeText={v=>change('baseline',{...p.baseline,[k]:v})}/></View>)}</>}
  {error?<Text style={styles.text}>{error}</Text>:null}</ScrollView>{step<5&&<Pressable accessibilityRole="button" disabled={!valid||saving} onPress={next} style={[styles.button,!valid&&{opacity:.4}]}><Text style={styles.buttonText}>{saving?'Saving…':step===0?'Build my profile':step===4?'View draft':'Continue'}</Text></Pressable>}</SafeAreaView>;
 }
