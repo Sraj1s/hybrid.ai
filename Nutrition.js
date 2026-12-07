@@ -1,10 +1,10 @@
+import { IntakeRing } from './VisualControls';
 import FoodPhoto from './FoodPhoto';
 import { colors } from './theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React,{useEffect,useRef,useState} from 'react';
 import {View,Text,TextInput,Pressable,Image} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {IntakeRing} from './VisualControls';
 import * as Picker from 'expo-image-picker';
 import {supabase} from './supabase';
 const blank={name:'',calories:'',protein:'',carbs:'',fat:''};
@@ -29,10 +29,18 @@ export default function Nutrition({session,styles,profile}){
  const macroRows=[['protein','Protein',colors.accent],['carbs','Carbohydrates','#88D5EF'],['fat','Fat','#F5B676']];
  return <View style={{gap:14}}>
  <View style={{gap:4}}><Text style={styles.title}>Fuel</Text><Text style={styles.muted}>Today’s nutrition</Text></View>
- <View style={styles.hero}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><Ionicons name="flame-outline" size={22} color={colors.accent}/><Text style={styles.text}>Calories logged</Text></View>
- <IntakeRing value={totals[0]} target={Number(targets.calories)||0}/>
+ <View style={[styles.hero,{backgroundColor:colors.accent,borderColor:colors.accent}]}>
+  <View style={{flexDirection:'row',alignItems:'center',gap:8}}><Ionicons name="flame-outline" size={22} color={colors.ink}/><Text style={[styles.text,{color:colors.ink}]}>Calories logged</Text></View>
+  <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12}}>
+   <View style={{flex:1,minWidth:105,gap:5}}>
+    <Text style={{color:colors.ink,fontWeight:'900',fontSize:42,fontVariant:['tabular-nums']}}>{totals[0]}</Text>
+    <Text style={[styles.text,{color:colors.ink}]}>kcal today</Text>
+    <Text style={[styles.text,{color:colors.ink}]}>{Number(targets.calories)>0?targets.calories+' kcal target':'Set a daily target below'}</Text>
+   </View>
+   <IntakeRing value={totals[0]} target={Number(targets.calories)||0} compact/>
+  </View>
  </View>
- <View style={styles.card}><Text style={styles.text}>Macros</Text>
+  <View style={styles.card}><Text style={styles.text}>Macros</Text>
  {macroRows.map(([key,label,color],index)=>{
   const amount=totals[index+1];
   const goal=Number(targets[key])||0;
