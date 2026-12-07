@@ -41,3 +41,12 @@ test('keeps each isometric hold measured in seconds', () => {
     Plank: { sets: '2', setDetails: [{ seconds: 15 }, { seconds: 20 }] },
   });
 });
+
+test('a no-jump set completes its planned power slot and keeps its own exercise name', () => {
+  const { hasLoggedExercise } = require('./workoutSets');
+  const exercise = { name: 'Small squat jump and stick', alternative: { name: 'Snap-down to landing stance' } };
+  const entries = workoutEntries({ [exercise.alternative.name]: { setDetails: [readSet('3', '0')] } });
+  assert.equal(hasLoggedExercise(exercise, entries), true);
+  assert.equal(hasLoggedExercise(exercise, {}), false);
+  assert.deepEqual(Object.keys(entries), [exercise.alternative.name]);
+});

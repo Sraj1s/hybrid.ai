@@ -34,4 +34,9 @@ function workoutEntries(entries) {
   }));
 }
 
-module.exports = { readSet, readHold, workoutEntries };
+function hasLoggedExercise(exercise, entries) {
+  return Object.hasOwn(entries, exercise.name) ||
+    Boolean(exercise.alternative && Object.hasOwn(entries, exercise.alternative.name));
+}
+
+module.exports = { readSet, readHold, workoutEntries, hasLoggedExercise };

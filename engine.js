@@ -13,6 +13,9 @@ const landingPractice = {
   ...library['Bodyweight squat'],
   name: 'Snap-down to landing stance',
   pattern: 'power',
+  block: 'Landing prep',
+  suggestion: '2 sets of 3 controlled landings without jumping. Reset between reps.',
+  restSeconds: 60,
   instruction: 'Rise tall, then quickly settle into a shallow athletic stance without leaving the floor. Pause and reset.',
 };
 
@@ -76,13 +79,14 @@ function buildPlan(profile) {
 
     if (training) {
       if (beginner) {
-        add(landingPractice, 'Landing prep', 3, '2 sets of 3 controlled landings without jumping. Reset between reps.', 60);
+        add(landingPractice, landingPractice.block, 3, landingPractice.suggestion, landingPractice.restSeconds);
       } else {
         const landing = {
           ...library['Bodyweight squat'],
           name: 'Small squat jump and stick',
           pattern: 'power',
           level: 'intermediate',
+          alternative: landingPractice,
           instruction: 'Use a small jump on a clear surface. Land quietly on both feet, pause in a shallow squat and reset. Switch to the no-jump landing drill if you are new to jumps or cannot land quietly and steadily. Stop if you feel pain.',
         };
         add(landing, 'Plyometrics', 4, '2 sets of 3 small jumps with a full reset. Rest 90–120 seconds.', 90);
