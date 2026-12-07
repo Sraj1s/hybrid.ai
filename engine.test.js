@@ -40,3 +40,21 @@ test('warm-up and workout blocks fit supported schedules and durations', () => {
     }
   }
 });
+
+test('the shortest plans reserve a cool-down after the training phases', () => {
+  for (const experience of ['Beginner', 'Intermediate']) {
+    for (const day of buildPlan({ ...sample, days: 3, experience, equipment: 'Gym' }).days) {
+      const blocks = day.details.map(exercise => exercise.block);
+      assert.equal(blocks[0], 'Warm-up');
+      assert.equal(blocks.at(-1), 'Cool-down mobility');
+      assert.equal(day.details.at(-1).estimatedMinutes, 3);
+      const power = blocks.findIndex(block => block === 'Landing prep' || block === 'Plyometrics');
+      if (power >= 0) {
+        assert.ok(blocks.indexOf('Hypertrophy') > power);
+        assert.ok(blocks.indexOf('Isometrics') > blocks.indexOf('Hypertrophy'));
+      } else {
+        assert.ok(blocks.includes('Conditioning'));
+      }
+    }
+  }
+});

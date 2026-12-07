@@ -9,11 +9,26 @@ const clips = {
   'supported calf raise': ['Toe_stand-CDC_strength_training_for_older_adults.gif', '1/10', true],
 };
 
+const externalVideos = {
+  'dynamic mobility': { label: 'Watch arm circles', url: 'https://www.dvidshub.net/video/551356/arm-circles' },
+  'forearm plank': { label: 'Watch the plank demonstration', url: 'https://www.dvidshub.net/video/871026/plank-instructional-video' },
+};
+
 export default function ExerciseFootage({ name, children }) {
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(Platform.OS !== 'android');
   const [failed, setFailed] = useState(false);
   const clip = clips[name.toLowerCase()];
-  if (!clip) return children;
+  const video = externalVideos[name.toLowerCase()];
+  if (!clip && !video) return children;
+  if (video) return (
+    <View style={{ gap: 8 }}>
+      {children}
+      <Pressable accessibilityRole="link" style={styles.card} onPress={() => Linking.openURL(video.url).catch(() => setFailed(true))}>
+        <Text style={styles.accent}>{video.label} · DVIDS</Text>
+      </Pressable>
+      {failed && <Text style={styles.muted}>Could not open the video.</Text>}
+    </View>
+  );
 
   const [file, directory, cdc] = clip;
   const source = 'https://commons.wikimedia.org/wiki/File:' + file;
@@ -30,7 +45,7 @@ export default function ExerciseFootage({ name, children }) {
       ) : children}
       <Pressable accessibilityRole="button" style={styles.card}
         onPress={() => Platform.OS === 'android' || failed ? open(uri) : setPlaying(value => !value)}>
-        <Text style={styles.accent}>{showingFootage ? 'Stop footage' : 'Watch exercise footage'}</Text>
+        <Text style={styles.accent}>{showingFootage ? 'Show illustration' : 'Watch real demonstration'}</Text>
       </Pressable>
       {failed && <Text style={styles.muted}>Footage could not load. You can try opening the original.</Text>}
       <View style={styles.grid}>

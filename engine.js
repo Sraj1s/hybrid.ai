@@ -19,6 +19,14 @@ const landingPractice = {
   instruction: 'Rise tall, then quickly settle into a shallow athletic stance without leaving the floor. Pause and reset.',
 };
 
+const coolDown = {
+  name: 'Easy cool-down',
+  pattern: 'mobility',
+  instruction: 'Ease down with a slow walk or march, then use gentle stretches through a comfortable range.',
+  equipment: ['Gym', 'Home', 'None'],
+  level: 'beginner',
+};
+
 const warmUp = [
   {
     name: 'Easy walk or march',
@@ -95,7 +103,7 @@ function buildPlan(profile) {
       const order = cycle % 2 === 0 ? resistance : [resistance[1], resistance[3], resistance[2], resistance[0], ...resistance.slice(4)];
       const available = order.map(([pattern, block]) => [pick(pattern), block]).filter(([exercise]) => exercise);
       const budget = beginner ? 4 : 5;
-      const slots = Math.floor((duration - used - 3) / budget);
+      const slots = Math.floor((duration - used - 6) / budget);
       for (const [exercise, block] of available.slice(0, slots)) {
         const suggestion = beginner
           ? '1–2 sets of 8–12 controlled reps. Leave about 3 reps in reserve.'
@@ -106,10 +114,6 @@ function buildPlan(profile) {
         add(exercise, block, budget, suggestion, block === 'strength' ? 120 : 90, repTarget);
       }
       add(hold, 'Isometrics', 3, '2 sets of 15–25 seconds. Breathe throughout. For side plank, hold on each side.', 60);
-      if (sessions === 2) {
-        const aerobic = Math.min(10, duration - used);
-        add(pick('aerobic'), 'Conditioning', aerobic, aerobic + ' minutes at conversational effort');
-      }
     } else {
       add(warmUp[0], 'Warm-up', 3, warmUp[0].suggestion);
       add(warmUp[1], 'Warm-up', 3, warmUp[1].suggestion);
@@ -117,7 +121,7 @@ function buildPlan(profile) {
       add(pick('aerobic'), 'Conditioning', aerobic, aerobic + ' minutes at conversational effort');
       add(pick('balance'), 'Balance', 3, '1–2 rounds of 20–30 seconds per side');
     }
-    add(pick('mobility'), 'Cool-down mobility', 3, 'Optional easy mobility or gentle stretches through a comfortable range.');
+    add(coolDown, 'Cool-down mobility', 3, '3 minutes at an easy pace.');
     return {
       day: index + 1,
       focus: training ? 'Full-body resistance and athletic power' : 'Aerobic and movement foundations',

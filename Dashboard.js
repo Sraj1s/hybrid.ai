@@ -12,6 +12,17 @@ const {advise}=require('./progression');
 import {supabase} from './supabase';
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const date=()=>dateKey(new Date());
+function trainingPhase(exercise){
+ const names={
+  'Warm-up':'Stretching & mobility',
+  'Landing prep':'Plyometrics & landing practice',
+  Plyometrics:'Plyometrics & landing practice',
+  Strength:'Hypertrophy & strength',
+  Hypertrophy:'Hypertrophy & strength',
+  'Cool-down mobility':'Cool-down',
+ };
+ return names[exercise.block]||exercise.block;
+}
 export default function Dashboard({session,styles,plan,profile,onEdit,onLogout}){
  const [tab,setTab]=useState('Today'),[logs,setLogs]=useState([]),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false),[selected,setSelected]=useState(0),[entries,setEntries]=useState({}),[recovery,setRecovery]=useState({sleep:'',energy:'',soreness:''});
  const saving=useRef(false);
@@ -49,6 +60,7 @@ export default function Dashboard({session,styles,plan,profile,onEdit,onLogout})
  const timed=e=>['aerobic','mobility','balance','coordination'].includes(e.pattern);
  const completedEntries=workoutEntries(entries);
  const loggedCount=workout?.details.filter(exercise=>hasLoggedExercise(exercise,completedEntries)).length ?? 0;
+ const onCoolDown=workout?.details[activeExercise]?.block==='Cool-down mobility';
  const hasTraining=workout?.details.some(exercise=>!['Warm-up','Cool-down mobility'].includes(exercise.block)&&hasLoggedExercise(exercise,completedEntries));
  const weekCount=workouts.filter(l=>{const d=new Date();d.setDate(d.getDate()-6);return l.day>=dateKey(d)&&l.day<=date()}).length;
  const nextIndex=plan.days.findIndex(d=>!workouts.some(l=>l.day===date()&&l.payload.session===d.day));
@@ -105,14 +117,20 @@ export default function Dashboard({session,styles,plan,profile,onEdit,onLogout})
   const selected=index===activeExercise;
   const logged=hasLoggedExercise(exercise,completedEntries);
   const movement=useLandingPrep&&exercise.alternative?exercise.alternative:exercise;
-  return <Pressable key={exercise.name} accessibilityRole="button" accessibilityState={{selected}} onPress={()=>{setActiveExercise(index);setShowAgenda(false)}} style={[styles.choiceRow,selected&&styles.selected,{borderRadius:12}]}>
-   <Text style={styles.accent}>{logged?'✓':index+1}</Text>
-   <View style={{flex:1,gap:2}}><Text style={styles.text}>{movement.name}</Text><Text style={styles.muted}>{movement.block}</Text></View>
-   <Ionicons name="chevron-forward" size={17} color={colors.muted}/>
-  </Pressable>;
+  const phase=trainingPhase(exercise);
+  const previousPhase=index>0?trainingPhase(workout.details[index-1]):null;
+  return <View key={exercise.name}>
+   {phase!==previousPhase&&<Text style={[styles.accent,{marginVertical:8}]}>{phase}</Text>}
+   <Pressable accessibilityRole="button" accessibilityState={{selected}} onPress={()=>{setActiveExercise(index);setShowAgenda(false)}} style={[styles.choiceRow,selected&&styles.selected,{borderRadius:12}]}>
+    <Text style={styles.accent}>{logged?'✓':index+1}</Text>
+    <View style={{flex:1,gap:2}}><Text style={styles.text}>{movement.name}</Text><Text style={styles.muted}>{movement.block}</Text></View>
+    <Ionicons name="chevron-forward" size={17} color={colors.muted}/>
+   </Pressable>
+  </View>;
  })}
+
  </View>}
- {!showAgenda&&workout?.details.slice(activeExercise,activeExercise+1).map(planned=>{const e=useLandingPrep&&planned.alternative?planned.alternative:planned;return <View key={e.name} style={styles.card}><View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{width:58,height:58,borderRadius:16,backgroundColor:colors.panel,alignItems:'center',justifyContent:'center'}}><Ionicons name={e.pattern==='aerobic'?'walk-outline':e.pattern==='mobility'?'body-outline':'barbell-outline'} size={32} color={colors.accent}/></View><View style={{flex:1}}><Text style={[styles.title,{fontSize:25}]}>{e.name}</Text><Text style={styles.label}>{(e.block || e.pattern).toUpperCase()}</Text></View></View><Text style={styles.label}>Exercise {activeExercise+1} of {workout.details.length}</Text><ExerciseFootage name={e.name}><ExerciseDemo name={e.name}/></ExerciseFootage><Text style={styles.accent}>{e.suggestion}</Text><Pressable onPress={()=>setExpanded(o=>({...o,[e.name]:!o[e.name]}))}><Text style={styles.muted}>{expanded[e.name]?'Hide technique details':'Show technique details  +'}</Text></Pressable><Text style={styles.muted}>{e.instruction}</Text>{expanded[e.name]&&button('Find technique demonstration (external search)',()=>Linking.openURL('https://www.youtube.com/results?search_query='+encodeURIComponent(e.name+' exercise technique certified coach')).catch(()=>setMsg('Could not open video search')))}{expanded[e.name]&&<Text style={styles.muted}>{advise(e,logs,profile,date())}</Text>}
+ {!showAgenda&&workout?.details.slice(activeExercise,activeExercise+1).map(planned=>{const e=useLandingPrep&&planned.alternative?planned.alternative:planned;return <View key={e.name} style={styles.card}><View style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{width:58,height:58,borderRadius:16,backgroundColor:colors.panel,alignItems:'center',justifyContent:'center'}}><Ionicons name={e.pattern==='aerobic'?'walk-outline':e.pattern==='mobility'?'body-outline':'barbell-outline'} size={32} color={colors.accent}/></View><View style={{flex:1}}><Text style={[styles.title,{fontSize:25}]}>{e.name}</Text><Text style={styles.label}>{trainingPhase(e) || e.pattern}</Text></View></View><Text style={styles.label}>Exercise {activeExercise+1} of {workout.details.length}</Text><ExerciseFootage name={e.name}><ExerciseDemo name={e.name}/></ExerciseFootage><Text style={styles.accent}>{e.suggestion}</Text><Pressable onPress={()=>setExpanded(o=>({...o,[e.name]:!o[e.name]}))}><Text style={styles.muted}>{expanded[e.name]?'Hide technique details':'Show technique details  +'}</Text></Pressable><Text style={styles.muted}>{e.instruction}</Text>{expanded[e.name]&&button('Find technique demonstration (external search)',()=>Linking.openURL('https://www.youtube.com/results?search_query='+encodeURIComponent(e.name+' exercise technique certified coach')).catch(()=>setMsg('Could not open video search')))}{expanded[e.name]&&<Text style={styles.muted}>{advise(e,logs,profile,date())}</Text>}
  {planned.alternative&&<Pressable accessibilityRole="button" disabled={busy} style={styles.card} onPress={()=>setUseLandingPrep(value=>!value)}>
  <Text style={styles.accent}>{useLandingPrep?'Use small squat jumps':'Use no-jump landing practice'}</Text>
  </Pressable>}
@@ -120,7 +138,7 @@ export default function Dashboard({session,styles,plan,profile,onEdit,onLogout})
    ? <Counter label="Minutes" value={entries[e.name]?.minutes} onChange={v=>updateEntry(e.name,'minutes',v)}/>
    : <WorkoutSetEditor entry={entries[e.name]} update={(k,v)=>updateEntry(e.name,k,v)} onRest={()=>startRest(e.restSeconds ?? 90)} styles={styles} disabled={busy} hold={e.block==='Isometrics'} bodyweightOnly={e.pattern==='power'}/>}
  {remaining>0&&<Text style={styles.accent}>Rest · {remaining}s</Text>}
- </View>})}{workout?.details.length>0&&<View style={{flexDirection:'row',gap:10}}>{[-1,1].map(d=><Pressable key={d} disabled={activeExercise+d<0||activeExercise+d>=workout.details.length} onPress={()=>setActiveExercise(i=>i+d)} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:d===1?colors.accent:colors.panel,opacity:activeExercise+d<0||activeExercise+d>=workout.details.length ? 0.4 : 1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8}}><Ionicons name={d===1?'arrow-forward':'arrow-back'} size={20} color={d===1?colors.background:colors.accent}/><Text style={{fontWeight:'800',color:d===1?colors.background:colors.text}}>{d===1?'Next':'Previous'}</Text></Pressable>)}</View>}{workout&&<View style={styles.card}><Text style={styles.label}>REST TIMER</Text><Text style={[styles.title,{fontSize:36}]}>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')}</Text><View style={{flexDirection:'row',gap:12}}>{[60,90,120].map(n=><Pressable key={n} onPress={()=>startRest(n)} style={{flex:1,padding:12,backgroundColor:colors.panel,borderRadius:10}}><Text style={styles.accent}>{n}s</Text></Pressable>)}</View>{button('Reset timer',()=>{setDeadline(0);setRemaining(0)})}</View>}{workout&&<Pressable style={styles.button} onPress={()=>setFinish(v=>!v)}><Text style={styles.buttonText}>{finish?'Continue training':'Finish & review session'}</Text></Pressable>}{workout&&finish&&<View style={styles.card}>{[['effort','Workout difficulty',['Comfortable','Challenging','Too hard']],['completed','Completed prescribed work?',['Yes','No']],['pain','Pain or unusual discomfort?',['Yes','No']]].map(([k,label,opts])=><View key={k}><Text style={styles.label}>{label}</Text><View style={styles.grid}>{opts.map(v=><Pressable key={v} style={[styles.chip,feedback[k]===v&&styles.selected]} onPress={()=>setFeedback(o=>({...o,[k]:v}))}><Text style={styles.text}>{v}</Text></Pressable>)}</View></View>)}</View>}{workout&&finish&&button('Save completed session',async()=>{if(!feedback.effort||!feedback.completed||!feedback.pain){setMsg('Complete workout feedback first');return;}if(!hasTraining){setMsg('Log a training set or conditioning exercise before saving.');return;}
+ </View>})}{workout?.details.length>0&&<View style={{flexDirection:'row',gap:10}}>{[-1,1].map(d=><Pressable key={d} disabled={activeExercise+d<0||activeExercise+d>=workout.details.length} onPress={()=>setActiveExercise(i=>i+d)} style={{flex:1,minHeight:54,borderRadius:16,backgroundColor:d===1?colors.accent:colors.panel,opacity:activeExercise+d<0||activeExercise+d>=workout.details.length ? 0.4 : 1,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8}}><Ionicons name={d===1?'arrow-forward':'arrow-back'} size={20} color={d===1?colors.background:colors.accent}/><Text style={{fontWeight:'800',color:d===1?colors.background:colors.text}}>{d===1?'Next':'Previous'}</Text></Pressable>)}</View>}{workout&&!onCoolDown&&<View style={styles.card}><Text style={styles.label}>REST TIMER</Text><Text style={[styles.title,{fontSize:36}]}>{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')}</Text><View style={{flexDirection:'row',gap:12}}>{[60,90,120].map(n=><Pressable key={n} onPress={()=>startRest(n)} style={{flex:1,padding:12,backgroundColor:colors.panel,borderRadius:10}}><Text style={styles.accent}>{n}s</Text></Pressable>)}</View>{button('Reset timer',()=>{setDeadline(0);setRemaining(0)})}</View>}{workout&&<Pressable style={styles.button} onPress={()=>setFinish(v=>!v)}><Text style={styles.buttonText}>{finish?'Continue training':'Done · review session'}</Text></Pressable>}{workout&&finish&&<View style={styles.card}>{[['effort','Workout difficulty',['Comfortable','Challenging','Too hard']],['completed','Completed prescribed work?',['Yes','No']],['pain','Pain or unusual discomfort?',['Yes','No']]].map(([k,label,opts])=><View key={k}><Text style={styles.label}>{label}</Text><View style={styles.grid}>{opts.map(v=><Pressable key={v} style={[styles.chip,feedback[k]===v&&styles.selected]} onPress={()=>setFeedback(o=>({...o,[k]:v}))}><Text style={styles.text}>{v}</Text></Pressable>)}</View></View>)}</View>}{workout&&finish&&button('Save completed session',async()=>{if(!feedback.effort||!feedback.completed||!feedback.pain){setMsg('Complete workout feedback first');return;}if(!hasTraining){setMsg('Log a training set or conditioning exercise before saving.');return;}
  const setHistory=Object.fromEntries(Object.entries(completedEntries).filter(([,entry])=>entry.setDetails).map(([name,entry])=>[name,entry.setDetails]));
  if(await save('workout',{session:workout.day,focus:workout.focus,entries:completedEntries,setHistory,...feedback})){setEntries({});setFinish(false);setUseLandingPrep(false);setActiveExercise(0);setDeadline(0);setRemaining(0);setFeedback({effort:'',completed:'',pain:''})}})}</>}
  {tab==='Nutrition'&&<Nutrition session={session} styles={styles} profile={profile}/>}

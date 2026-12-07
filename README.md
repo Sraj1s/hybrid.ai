@@ -24,7 +24,13 @@ The player offers [Squats.gif](https://commons.wikimedia.org/wiki/File:Squats.gi
 and [Pushups.gif](https://commons.wikimedia.org/wiki/File:Pushups.gif) by
 Wensceslao under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 The files are unmodified and streamed from Wikimedia Commons. Android opens the
-original GIF externally. The built-in illustrations work offline.
+original GIF externally. On iOS supported footage opens in the exercise view.
+The built-in illustrations work offline. The dynamic mobility and forearm
+plank screens also link to public-domain DVIDS demonstrations for
+[arm circles](https://www.dvidshub.net/video/551356/arm-circles) and
+[the plank](https://www.dvidshub.net/video/871026/plank-instructional-video).
+The appearance of Department of Defense visual information does not imply
+DoD endorsement.
 
 Additional footage from the CDC is in the U.S. public domain.
 See [Step up](https://commons.wikimedia.org/wiki/File:Step_up-CDC_strength_training_for_older_adults.gif)
@@ -37,8 +43,7 @@ by Ralff Nestor Nacor under [CC BY-SA 4.0](https://creativecommons.org/licenses/
 Full-body sessions begin with eight minutes of easy movement, dynamic mobility
 and unloaded rehearsal. After that come landing practice or low-volume jumps,
 strength work, muscle-building sets and timed isometrics. Conditioning sessions
-also begin with easy movement and mobility. Gentle stretching can go at the end
-when time allows.
+also begin with easy movement and mobility. Every session reserves three minutes at the end for easy movement and gentle stretching. The workout player groups movements by phase and offers a Done action for review and saving.
 
 - The [ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/) supports
   resistance training for strength and muscle gain. Short starter sessions
