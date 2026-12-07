@@ -10,8 +10,20 @@ const clips = {
 };
 
 const externalVideos = {
-  'dynamic mobility': { label: 'Watch arm circles', url: 'https://www.dvidshub.net/video/551356/arm-circles' },
-  'forearm plank': { label: 'Watch the plank demonstration', url: 'https://www.dvidshub.net/video/871026/plank-instructional-video' },
+  'small squat jump and stick': {
+    label: 'Watch squat jump and stick', provider: 'Mike Boyle Strength & Conditioning',
+    url: 'https://www.youtube.com/watch?v=Pg4ZtlHkD-A',
+  },
+  'snap-down to landing stance': {
+    label: 'Watch no-jump landing practice', provider: 'Train With Cuz',
+    url: 'https://www.youtube.com/watch?v=KyeO5QtGG_k',
+  },
+  'side plank from knees': {
+    label: 'Watch the knees-down side plank', provider: 'Catalyst Physical Therapy',
+    url: 'https://www.youtube.com/watch?v=BTNpIg_-QE0',
+  },
+  'dynamic mobility': { label: 'Watch arm circles', provider: 'DVIDS', url: 'https://www.dvidshub.net/video/551356/arm-circles' },
+  'forearm plank': { label: 'Watch the plank demonstration', provider: 'DVIDS', url: 'https://www.dvidshub.net/video/871026/plank-instructional-video' },
 };
 
 export default function ExerciseFootage({ name, children }) {
@@ -24,7 +36,7 @@ export default function ExerciseFootage({ name, children }) {
     <View style={{ gap: 8 }}>
       {children}
       <Pressable accessibilityRole="link" style={styles.card} onPress={() => Linking.openURL(video.url).catch(() => setFailed(true))}>
-        <Text style={styles.accent}>{video.label} · DVIDS</Text>
+        <Text style={styles.accent}>{video.label}<Text style={styles.muted}>{'\n'}{video.provider}</Text></Text>
       </Pressable>
       {failed && <Text style={styles.muted}>Could not open the video.</Text>}
     </View>

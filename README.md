@@ -32,6 +32,11 @@ plank screens also link to public-domain DVIDS demonstrations for
 The appearance of Department of Defense visual information does not imply
 DoD endorsement.
 
+The jump, no-jump landing drill and knees-down side plank include links to the
+original trainers' videos. They open externally. The built-in illustrations
+remain available offline.
+
+
 Additional footage from the CDC is in the U.S. public domain.
 See [Step up](https://commons.wikimedia.org/wiki/File:Step_up-CDC_strength_training_for_older_adults.gif)
 and [Toe stand](https://commons.wikimedia.org/wiki/File:Toe_stand-CDC_strength_training_for_older_adults.gif).
