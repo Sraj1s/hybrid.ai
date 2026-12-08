@@ -37,7 +37,8 @@ test('workout tab renders its exercise navigation with a fresh workout', () => {
       if (name === 'react') return react;
       if (name === 'react-native') return { Text: 'Text', View: 'View', ScrollView: 'ScrollView', Pressable: 'Pressable', Animated: { Value: class {} } };
       if (name === './workoutSets' || name === './progression') return require(name);
-      if (name === './theme') return { colors: {} };
+      if (name === './AthleteCheckIns') return { useHydration: () => ({ ml: 0 }) };
+      if (name === './theme') return { useTheme: () => ({ colors: {} }) };
       return {};
     },
   });

@@ -62,3 +62,12 @@ also begin with easy movement and mobility. Every session reserves three minutes
 - A [sports injury prevention review](https://pubmed.ncbi.nlm.nih.gov/24100287/)
   found more favorable results for strength and combined programs than for
   stretching alone. Hybrid.ai's own program has not been tested for injury outcomes.
+
+## Athlete dashboard and appearance
+
+Profile → Appearance switches between white/red Light and charcoal/lime Dark.
+Today brings together training, meals, recovery and water. Progress shows recent
+training, meal logging and optional photo comparisons. Water and photos are
+stored on the current device. Existing workout and meal logs remain under the
+signed-in Supabase account. Apple Health requires a native iOS development build
+with a HealthKit integration and permission flow.

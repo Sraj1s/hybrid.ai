@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Linking, Text, View } from 'react-native';
-import { styles } from './theme';
+import { useTheme } from './theme';
 
 const file = 'Chicken_%2B_Tofu_%2B_Vegetables_meal_(1).jpg';
 const image = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/' + file + '/960px-' + file;
@@ -8,6 +8,7 @@ const source = 'https://commons.wikimedia.org/wiki/File:' + file;
 const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 export default function FoodPhoto() {
+  const { styles } = useTheme();
   const [failed, setFailed] = useState(false);
   if (failed) return null;
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Linking, Platform, Pressable, Text, View } from 'react-native';
-import { styles } from './theme';
+import { useTheme } from './theme';
 
 const clips = {
   'bodyweight squat': ['Squats.gif', 'e/e6'],
@@ -27,6 +27,7 @@ const externalVideos = {
 };
 
 export default function ExerciseFootage({ name, children }) {
+  const { styles } = useTheme();
   const [playing, setPlaying] = useState(Platform.OS !== 'android');
   const [failed, setFailed] = useState(false);
   const clip = clips[name.toLowerCase()];

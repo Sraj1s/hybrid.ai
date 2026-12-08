@@ -1,4 +1,4 @@
-import { colors } from './theme';
+import { useTheme } from './theme';
 import React,{useEffect,useRef,useState} from 'react';
 import {View,Text,Pressable,Linking,useWindowDimensions} from 'react-native';
 const poses={
@@ -43,8 +43,8 @@ function interpolate(sequence, progress) {
 }
 
 const edges=[[0,1],[1,2],[2,3],[3,4],[4,5],[1,6],[6,7]];
-function Segment({a,b}){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);return <View style={{position:'absolute',left:(a[0]+b[0]-len)/2,top:(a[1]+b[1])/2-6,width:len,height:12,borderRadius:6,backgroundColor:colors.accent,transform:[{rotate:Math.atan2(dy,dx)+'rad'}]}}/>}
-export default function ExerciseDemo({name}){const n=name.toLowerCase();const kind=/^(bodyweight squat|squat)$/.test(n)?'squat':/^(push-up|push up|pushup)$/.test(n)?'pushup':/^(standing calf raise|supported calf raise|calf raise)$/.test(n)?'calf':n==='glute bridge'?'bridge':n==='wall push-up'?'wallpush':(n==='controlled marching'||n==='easy walk or march'||n==='easy cool-down')?'march':n==='light cable row'?'row':n==='sit-to-stand'||n==='fast sit-to-stand'?'chair':n==='lat pulldown'?'pulldown':n==='seated leg curl'?'curl':n==='forearm plank'?'plank':n==='seated dumbbell shoulder press'?'press':n==='dumbbell romanian deadlift'?'hinge':n==='low step-up'?'step':n==='wall slide'?'reach':null;const sequence=sequences[n];const [playing,setPlaying]=useState(true),[phase,setPhase]=useState(0);const [slow,setSlow]=useState(false);const progress=useRef(0);const {width}=useWindowDimensions();const scale=Math.min(1.25,Math.max(.65,(width-100)/220));
+function Segment({a,b}){const {colors}=useTheme();const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);return <View style={{position:'absolute',left:(a[0]+b[0]-len)/2,top:(a[1]+b[1])/2-6,width:len,height:12,borderRadius:6,backgroundColor:colors.accent,transform:[{rotate:Math.atan2(dy,dx)+'rad'}]}}/>}
+export default function ExerciseDemo({name}){const {colors}=useTheme();const n=name.toLowerCase();const kind=/^(bodyweight squat|squat)$/.test(n)?'squat':/^(push-up|push up|pushup)$/.test(n)?'pushup':/^(standing calf raise|supported calf raise|calf raise)$/.test(n)?'calf':n==='glute bridge'?'bridge':n==='wall push-up'?'wallpush':(n==='controlled marching'||n==='easy walk or march'||n==='easy cool-down')?'march':n==='light cable row'?'row':n==='sit-to-stand'||n==='fast sit-to-stand'?'chair':n==='lat pulldown'?'pulldown':n==='seated leg curl'?'curl':n==='forearm plank'?'plank':n==='seated dumbbell shoulder press'?'press':n==='dumbbell romanian deadlift'?'hinge':n==='low step-up'?'step':n==='wall slide'?'reach':null;const sequence=sequences[n];const [playing,setPlaying]=useState(true),[phase,setPhase]=useState(0);const [slow,setSlow]=useState(false);const progress=useRef(0);const {width}=useWindowDimensions();const scale=Math.min(1.25,Math.max(.65,(width-100)/220));
  useEffect(()=>{
   if(!playing||(!sequence&&(!kind||kind==='plank')))return;
   const duration=(sequence?.duration??3600)*(slow?1.75:1);

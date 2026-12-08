@@ -1,6 +1,6 @@
-import { styles, colors } from './theme';
+import { useTheme, ThemeProvider } from './theme';
 import React,{useEffect,useState} from 'react';
-import {ScrollView,View,Text,TextInput,Pressable} from 'react-native';
+import {StatusBar,ScrollView,View,Text,TextInput,Pressable} from 'react-native';
 import {SafeAreaView,SafeAreaProvider} from 'react-native-safe-area-context';
 import Dashboard from './Dashboard';
 import {supabase} from './supabase';
@@ -9,6 +9,7 @@ const {buildPlan}=require('./engine');
 const goals=['Muscle','Speed','Power','Mobility','Strength','Endurance','Agility','Flexibility'];
 const initial={age:'',height:'',heightUnit:'cm',feet:'',inches:'',weight:'',experience:'',restriction:'',goals:[],days:4,minutes:45,equipment:'',baseline:{}};
 function Training({session,onLogout}){
+ const {styles,colors}=useTheme();
  const [saving,setSaving]=useState(false);
  const [p,setP]=useState(initial),[step,setStep]=useState(0),[ready,setReady]=useState(false),[error,setError]=useState('');
  useEffect(()=>{let active=true;supabase.from('hybrid_profiles').select('profile,step').eq('user_id',session.user.id).maybeSingle().then(({data,error})=>{if(!active)return;if(error){setError(error.message);return;}if(data){setP({...initial,...data.profile});setStep((data.profile?.goals?.length??0)<3&&data.step>2?2:Math.max(0,Math.min(5,Number(data.step)||0)))}setReady(true)});return()=>{active=false}},[session.user.id]);
@@ -50,6 +51,7 @@ function Training({session,onLogout}){
 }
 
 function AuthApp(){
+ const {styles,colors}=useTheme();
  const [session,setSession]=useState(null),[loading,setLoading]=useState(true),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[mode,setMode]=useState('login'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{if(!supabase){setLoading(false);return;}let active=true;supabase.auth.getSession().then(({data,error})=>{if(active){setSession(data.session);if(error)setMessage(error.message);setLoading(false)}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{if(active)setSession(s)});return()=>{active=false;subscription.unsubscribe()}},[]);
  const submit=async()=>{if(!supabase||busy)return;setBusy(true);setMessage('');try{const credentials={email:email.trim(),password};const {data,error}=mode==='login'?await supabase.auth.signInWithPassword(credentials):await supabase.auth.signUp(credentials);if(error)throw error;if(!data.session)setMessage('Check your email to confirm your account, then return to sign in.');setPassword('')}catch(e){setMessage(e.message)}finally{setBusy(false)}};
@@ -58,4 +60,8 @@ function AuthApp(){
  return <SafeAreaView style={styles.root}><ScrollView contentContainerStyle={[styles.content,{paddingTop:64}]} keyboardShouldPersistTaps="handled"><View style={styles.hero}><Ionicons name="flash" size={30} color={colors.accent}/><Text style={styles.brand}>HYBRID.AI</Text><Text style={styles.title}>{mode==='login'?'Welcome back.':'Build your athlete profile.'}</Text></View><Text style={styles.label}>Email</Text><TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false}/><Text style={styles.label}>Password</Text><TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"/><Pressable style={[styles.button,{margin:0},(!supabase||busy||!email.trim()||password.length<6)&&{opacity:.4}]} disabled={!supabase||busy||!email.trim()||password.length<6} onPress={submit}><Text style={styles.buttonText}>{busy?'Please wait…':mode==='login'?'Sign in':'Create account'}</Text></Pressable><Pressable onPress={()=>{setMode(mode==='login'?'signup':'login');setMessage('')}}><Text style={styles.accent}>{mode==='login'?'New here? Create account':'Already registered? Sign in'}</Text></Pressable><Text style={styles.muted}>{!supabase?'Missing EXPO_PUBLIC_SUPABASE_KEY in local .env.':message}</Text></ScrollView></SafeAreaView>;
 }
 
-export default function App(){return <SafeAreaProvider><AuthApp/></SafeAreaProvider>}
+export default function App(){return <SafeAreaProvider><ThemeProvider><AppContent/></ThemeProvider></SafeAreaProvider>}
+function AppContent(){
+ const {appearance, colors}=useTheme();
+ return <><StatusBar barStyle={appearance==='dark'?'light-content':'dark-content'} backgroundColor={colors.background}/><AuthApp/></>;
+}
