@@ -1,4 +1,5 @@
 const exercises = require('./exercises');
+const { exercisesForProfile } = require('./workoutLibrary');
 
 const resistance = [
   ['squat', 'strength'],
@@ -63,10 +64,7 @@ function buildPlan(profile) {
   const minutes = Number(profile.minutes);
   const duration = [30, 45, 60, 75, 90, 120].includes(minutes) ? minutes : 45;
   const beginner = !['Intermediate', 'Advanced'].includes(profile.experience);
-  const equipment = profile.equipment || 'None';
-  const pool = exercises.filter(exercise => exercise.equipment.includes(equipment) &&
-    !exercise.requiresCoach && (exercise.level === 'beginner' || !beginner));
-  const matchesGoal = exercise => Number(exercise.tags.some(tag => goals.includes(tag)));
+  const pool = exercisesForProfile(profile);
 
   const days = Array.from({ length: sessions }, (_, index) => {
     const training = index % 2 === 0 || sessions === 2;
@@ -80,9 +78,10 @@ function buildPlan(profile) {
       used += budget;
     }
     function pick(pattern) {
-      const candidates = pool.filter(exercise => exercise.pattern === pattern)
-        .sort((a, b) => matchesGoal(b) - matchesGoal(a));
-      return candidates[cycle % candidates.length];
+      const candidates = pool.filter(({ exercise }) => exercise.pattern === pattern);
+      const topScore = candidates[0]?.priorityScore;
+      const bestMatches = candidates.filter(item => item.priorityScore === topScore);
+      return bestMatches[cycle % bestMatches.length]?.exercise;
     }
 
     if (training) {
@@ -100,7 +99,12 @@ function buildPlan(profile) {
         add(landing, 'Plyometrics', 4, '2 sets of 3 small jumps with a full reset. Rest 90–120 seconds.', 90);
       }
       const hold = beginner || cycle % 2 === 0 ? library['Side plank from knees'] : library['Forearm plank'];
-      const order = cycle % 2 === 0 ? resistance : [resistance[1], resistance[3], resistance[2], resistance[0], ...resistance.slice(4)];
+      const strengthFirst = goals.indexOf('Strength');
+      const muscleFirst = goals.indexOf('Muscle');
+      const prioritizeMuscle = muscleFirst >= 0 && (strengthFirst < 0 || muscleFirst < strengthFirst);
+      const order = prioritizeMuscle || cycle % 2 !== 0
+        ? [resistance[1], resistance[3], resistance[2], resistance[0], ...resistance.slice(4)]
+        : resistance;
       const available = order.map(([pattern, block]) => [pick(pattern), block]).filter(([exercise]) => exercise);
       const budget = beginner ? 4 : 5;
       const slots = Math.floor((duration - used - 6) / budget);

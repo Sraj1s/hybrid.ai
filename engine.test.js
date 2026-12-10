@@ -58,3 +58,20 @@ test('the shortest plans reserve a cool-down after the training phases', () => {
     }
   }
 });
+
+test('the same athlete gets different priorities when ranking muscle before strength', () => {
+  const profile = { ...sample, equipment: 'Gym', experience: 'Intermediate' };
+  const muscle = buildPlan({ ...profile, goals: ['Muscle', 'Strength', 'Power'] });
+  const strength = buildPlan({ ...profile, goals: ['Strength', 'Muscle', 'Power'] });
+  const lift = program => program.days[0].details.find(exercise => ['Strength','Hypertrophy'].includes(exercise.block));
+  assert.equal(lift(muscle).block, 'Hypertrophy');
+  assert.equal(lift(strength).block, 'Strength');
+});
+
+test('the library filters by athlete setup but can search the full catalog', () => {
+  const { searchExercises } = require('./workoutLibrary');
+  assert.deepEqual(searchExercises(sample, 'cable row', true), []);
+  assert.ok(searchExercises(sample, 'cable row', false).some(exercise => exercise.name === 'Light cable row'));
+  assert.ok(searchExercises(sample, '', true).every(exercise =>
+    exercise.level === 'beginner' && exercise.equipment.includes('None') && !exercise.requiresCoach));
+});
