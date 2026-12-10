@@ -1,10 +1,11 @@
+import CoachChat from './CoachChat';
 import ExerciseLibrary from './ExerciseLibrary';
 import ProfilePhoto from './ProfilePhoto';
 import { useHydration, ProgressPhotos } from './AthleteCheckIns';
 import { useTheme } from './theme';
 import WorkoutSetEditor from './WorkoutSetEditor';
 import React,{useState,useEffect,useRef} from 'react';
-import {ActivityIndicator,View,Text,TextInput,Pressable,ScrollView,Animated,Linking,Alert} from 'react-native';
+import {View,Text,TextInput,Pressable,ScrollView,Animated,Linking,Alert} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import Nutrition from './Nutrition';
 import {Counter} from './VisualControls';
@@ -98,7 +99,11 @@ export default function Dashboard({session,styles,plan,profile,onEdit,onLogout})
  const mealDays=new Set(weekLogs.filter(log=>log.kind==='meal').map(log=>log.day)).size;
  const nextIndex=plan.days.findIndex(d=>!workouts.some(l=>l.day===date()&&l.payload.session===d.day));
  const next=plan.days[nextIndex];
- return <View style={{flex:1}}><View style={styles.header}><Text style={styles.brand}>HYBRID.AI</Text><Pressable accessibilityLabel="Profile and settings" onPress={()=>go('Profile')}><View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:colors.panel,padding:9,borderRadius:20}}><Ionicons name="person-circle-outline" size={23} color={colors.accent}/><Text style={styles.accent}>Profile</Text></View></Pressable></View><Animated.View style={{flex:1,opacity:fade}}><ScrollView key={tab} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+ return <View style={{flex:1}}><View style={styles.header}><Text style={styles.brand}>HYBRID.AI</Text><Pressable accessibilityLabel="Profile and settings" onPress={()=>go('Profile')}><View style={{flexDirection:'row',alignItems:'center',gap:6,backgroundColor:colors.panel,padding:9,borderRadius:20}}><Ionicons name="person-circle-outline" size={23} color={colors.accent}/><Text style={styles.accent}>Profile</Text></View></Pressable></View><Animated.View style={{flex:1,opacity:fade}}>{tab==='Coach'
+ ? <CoachChat history={history} question={question} onChange={value=>{setQuestion(value);setCoachError('')}}
+    onSend={ask} suggestions={suggestedQuestions} asking={asking} error={coachError} personalize={personalize}
+    onPersonalize={()=>setPersonalize(value=>!value)} onRecovery={()=>go('Recovery')}/>
+ : <ScrollView key={tab} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
  {tab==='Today'&&<>
   <View style={{gap:4,paddingTop:6}}>
    <Text style={styles.muted}>{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</Text>
@@ -206,64 +211,5 @@ export default function Dashboard({session,styles,plan,profile,onEdit,onLogout})
  <Text style={styles.muted}>{plan.days.length} sessions planned per week</Text>
  <Text style={styles.muted}>Meals logged on {mealDays} of 7 days</Text></View>
  <ProgressPhotos userId={session.user.id} styles={styles}/><View style={styles.card}><Text style={styles.label}>HEAVIEST SET PER SESSION (KG)</Text><View style={styles.grid}>{strengthNames.map(n=><Pressable key={n} style={[styles.chip,n===strengthName&&styles.selected]} onPress={()=>setChartExercise(n)}><Text style={styles.text}>{n}</Text></Pressable>)}</View>{points.length?<View style={{flexDirection:'row',alignItems:'flex-end',height:140,gap:5}}>{points.map(p=><View key={p.id} style={{flex:1,alignItems:'center'}}><Text style={styles.label}>{p.kg}</Text><View style={{height:Math.max(3,90*p.kg/Math.max(...points.map(x=>x.kg))),width:'75%',backgroundColor:colors.accent,borderRadius:4}}/><Text style={{color:colors.muted,fontSize:9}}>{p.day.slice(5)}</Text></View>)}</View>:<Text style={styles.muted}>Log weighted exercises to see load history.</Text>}<Text style={styles.muted}>Recorded load, not estimated maximum strength.</Text></View><View style={styles.card}><Text style={styles.label}>SESSIONS · LAST 7 DAYS</Text><View style={{flexDirection:'row',alignItems:'flex-end',height:110,gap:8}}>{Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const count=workouts.filter(l=>l.day===key).length;return <View key={key} style={{flex:1,alignItems:'center',gap:4}}><Text style={styles.label}>{count}</Text><View style={{height:Math.min(72,count*24)+2,width:'70%',backgroundColor:count?colors.accent:colors.border,borderRadius:5}}/><Text style={styles.label}>{d.toLocaleDateString(undefined,{weekday:'short'})}</Text></View>})}</View></View><Text style={styles.text}>{workouts.length} logged sessions · {recoveries.length} check-ins</Text><Text style={styles.muted}>Showing up to 200 recent records.</Text>{logs.map(l=><View key={l.id} style={styles.card}><Text style={styles.label}>{l.day} · {l.kind}</Text><Text style={styles.text}>{l.kind==='meal'?l.payload.name+' · '+l.payload.calories+' kcal':l.kind==='workout'?l.payload.focus:'Sleep '+l.payload.sleep+'h · Energy '+l.payload.energy+'/5'}</Text>{button('Remove record',async()=>{const {error}=await supabase.from('hybrid_logs').delete().eq('id',l.id);if(error)setMsg(error.message);else load()})}</View>)}</>}
- {tab==='Coach'&&<>
-  <View style={styles.hero}>
-   <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
-    <View style={{width:46,height:46,borderRadius:14,backgroundColor:colors.accent,alignItems:'center',justifyContent:'center'}}>
-     <Ionicons name="sparkles-outline" size={24} color={colors.ink}/>
-    </View>
-    <View style={{flex:1}}><Text style={styles.title}>Coach</Text><Text style={styles.muted}>Training, recovery & nutrition</Text></View>
-   </View>
-  </View>
-  <View style={styles.card}>
-   <Pressable accessibilityRole="switch" accessibilityState={{checked:personalize,disabled:asking}} disabled={asking}
-    onPress={()=>setPersonalize(value=>!value)} style={{flexDirection:'row',alignItems:'center',gap:10,minHeight:46}}>
-    <Ionicons name={personalize?'checkbox':'square-outline'} size={24} color={colors.accent}/>
-    <View style={{flex:1,gap:3}}>
-     <Text style={styles.text}>Use my training data</Text>
-     <Text style={styles.muted}>When enabled, Gemini receives your goals and recent training, recovery and nutrition summaries.</Text>
-    </View>
-   </Pressable>
-   <Text style={styles.label}>Questions are sent to Gemini.</Text>
-  </View>
-  {history.map((item,index)=><View key={index} style={{gap:8}}>
-   <View style={{alignSelf:'flex-end',maxWidth:'88%',padding:12,borderRadius:15,backgroundColor:colors.accent}}>
-    <Text style={[styles.text,{color:colors.ink}]}>{item.question}</Text>
-   </View>
-   <View style={styles.card}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
-     <Ionicons name={item.personalized?'person-circle-outline':'sparkles-outline'} size={20} color={colors.accent}/>
-     <Text style={styles.label}>{item.personalized?'Based on your logged data':'General guidance'}</Text>
-    </View>
-    <Text selectable style={[styles.text,{fontWeight:'400',lineHeight:23}]}>{item.answer}</Text>
-   </View>
-  </View>)}
-  <View style={styles.card}>
-   <Text style={styles.text}>Ask a question</Text>
-   <View style={styles.grid}>{suggestedQuestions.map(([icon,label,prompt])=><Pressable key={prompt} disabled={asking}
-    accessibilityRole="button" accessibilityLabel={prompt} onPress={()=>{setQuestion(prompt);setCoachError('')}}
-    style={[styles.chip,{minWidth:0,justifyContent:'flex-start',borderRadius:18}]}>
-    <Ionicons name={icon} size={17} color={colors.accent}/>
-    <Text style={styles.text}>{label}</Text>
-   </Pressable>)}</View>
-   <View style={{flexDirection:'row',alignItems:'flex-end',gap:8}}>
-    <TextInput accessibilityLabel="Ask a training question" style={[styles.input,{flex:1,minHeight:52,maxHeight:120}]} multiline maxLength={1000}
-     value={question} onChangeText={setQuestion} placeholder="Ask a training question" placeholderTextColor={colors.muted}/>
-    <Pressable accessibilityRole="button" accessibilityLabel={coachError?'Retry sending question':'Send question'} disabled={asking||!question.trim()}
-     onPress={ask} style={[styles.button,{margin:0,minHeight:52,width:52,paddingHorizontal:0,opacity:asking||!question.trim()?0.5:1}]}>
-     {asking?<ActivityIndicator color={colors.ink}/>:<Ionicons name={coachError?'refresh-outline':'arrow-up'} size={24} color={colors.ink}/>}
-    </Pressable>
-   </View>
-   {coachError?<Text accessibilityLiveRegion="polite" style={styles.muted}>{coachError}</Text>:null}
-  </View>
-  <View style={styles.card}>
-   <Text style={styles.text}>Recovery summary</Text>
-   <Text style={styles.muted}>{recoveries.length===0?'Log recovery to see feedback.':recoveries[0].payload.energy<=2||recoveries[0].payload.soreness>=4?'Your latest check-in suggests a lighter day or rest.':'Your latest check-in suggests maintaining a comfortable routine.'}</Text>
-   <Pressable accessibilityRole="button" style={[styles.chip,{alignSelf:'flex-start',minWidth:0}]} onPress={()=>go('Recovery')}>
-    <Ionicons name="pulse-outline" size={19} color={colors.accent}/><Text style={styles.accent}>Check in</Text>
-    <Ionicons name="chevron-forward" size={16} color={colors.accent}/>
-   </Pressable>
-  </View>
- </>}
- {!!msg&&<Text style={styles.muted}>{msg}</Text>}</ScrollView></Animated.View><View style={styles.navigation}>{nav.map(([t,i,label])=><Pressable key={t} accessibilityRole="tab" accessibilityState={{selected:tab===t||(tab==='Library'&&t==='Workout')}} onPress={()=>go(t)} style={[styles.navItem,tab===t&&styles.navActive]}><Ionicons name={i} size={23} color={tab===t?colors.accent:colors.muted}/><Text style={{fontSize:11,color:tab===t?colors.accent:colors.muted}}>{label}</Text></Pressable>)}</View></View>
+ {!!msg&&<Text style={styles.muted}>{msg}</Text>}</ScrollView>}</Animated.View><View style={styles.navigation}>{nav.map(([t,i,label])=><Pressable key={t} accessibilityRole="tab" accessibilityState={{selected:tab===t||(tab==='Library'&&t==='Workout')}} onPress={()=>go(t)} style={[styles.navItem,tab===t&&styles.navActive]}><Ionicons name={i} size={23} color={tab===t?colors.accent:colors.muted}/><Text style={{fontSize:11,color:tab===t?colors.accent:colors.muted}}>{label}</Text></Pressable>)}</View></View>
 }
