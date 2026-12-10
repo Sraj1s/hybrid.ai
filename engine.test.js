@@ -1,8 +1,8 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const {buildPlan}=require('./engine');
 test('restrictions block draft',()=>assert.equal(buildPlan({restriction:'Yes'}).status,'review'));
-test('missing goals block draft',()=>assert.equal(buildPlan({restriction:'No',days:3,goals:[]}).status,'incomplete'));
+test('additional goals are optional for the hybrid plan',()=>assert.equal(buildPlan({restriction:'No',days:3,goals:[]}).status,'draft'));
 test('matches available days',()=>assert.equal(buildPlan({restriction:'No',days:4,goals:['Muscle','Strength','Mobility'],minutes:45}).days.length,4));
-test('rejects two goals',()=>assert.equal(buildPlan({restriction:'No',days:3,goals:['Muscle','Speed']}).status,'incomplete'));
+test('requires a supported training frequency',()=>assert.equal(buildPlan({restriction:'No',days:1}).status,'incomplete'));
 test('home draft excludes cable row',()=>assert.ok(buildPlan({restriction:'No',days:3,goals:['Muscle','Strength','Mobility'],equipment:'Home',minutes:90}).days.every(d=>!d.movements.includes('Light cable row'))));
 
 const sample={restriction:'No',days:2,goals:['Muscle','Power','Endurance'],equipment:'None',experience:'Beginner',minutes:30};
@@ -10,7 +10,7 @@ test('beginner plans exclude advanced movements and respect duration',()=>{for(c
 test('two day plan includes two resistance sessions',()=>assert.ok(buildPlan(sample).days.every(d=>d.focus.includes('resistance'))));
 
 test('athletic sessions pair explosive work with strength, muscle-building reps and holds', () => {
-  const plan = buildPlan({ ...sample, experience: 'Intermediate', equipment: 'Gym' });
+  const plan = buildPlan({ ...sample, experience: 'Intermediate', equipment: 'Gym', jumpExperience: 'regular' });
   for (const day of plan.days) {
     assert.deepEqual(day.details.slice(0, 3).map(exercise => exercise.block), ['Warm-up', 'Warm-up', 'Warm-up']);
     assert.equal(day.details[3].block, 'Plyometrics');
@@ -59,13 +59,28 @@ test('the shortest plans reserve a cool-down after the training phases', () => {
   }
 });
 
-test('the same athlete gets different priorities when ranking muscle before strength', () => {
-  const profile = { ...sample, equipment: 'Gym', experience: 'Intermediate' };
-  const muscle = buildPlan({ ...profile, goals: ['Muscle', 'Strength', 'Power'] });
-  const strength = buildPlan({ ...profile, goals: ['Strength', 'Muscle', 'Power'] });
-  const lift = program => program.days[0].details.find(exercise => ['Strength','Hypertrophy'].includes(exercise.block));
-  assert.equal(lift(muscle).block, 'Hypertrophy');
-  assert.equal(lift(strength).block, 'Strength');
+test('short full-body sessions cover all four foundational patterns regardless of secondary goals', () => {
+  for (const equipment of ['Gym', 'Home', 'None']) {
+    for (const experience of ['Beginner', 'Intermediate', 'Advanced']) {
+      const profile = { ...sample, equipment, experience, goals: ['Speed', 'Mobility'] };
+      for (const day of buildPlan(profile).days) {
+        const lifts = day.details.filter(exercise => ['Strength', 'Hypertrophy'].includes(exercise.block));
+        assert.deepEqual(lifts.map(lift => lift.pattern).sort(), ['hinge', 'pull', 'push', 'squat']);
+        assert.ok(lifts.every(lift => lift.plannedSets === 1));
+        assert.equal(day.details[3].block, 'Landing prep');
+        assert.ok(day.estimatedMinutes <= 30);
+      }
+    }
+  }
+});
+
+test('confirmed jump practice and longer sessions change dosage without changing the hybrid foundation', () => {
+  const profile = { ...sample, experience: 'Intermediate', equipment: 'Gym', jumpExperience: 'regular' };
+  const short = buildPlan(profile).days[0];
+  const longer = buildPlan({ ...profile, minutes: 45 }).days[0];
+  assert.equal(short.details[3].block, 'Plyometrics');
+  assert.ok(longer.details.filter(exercise => exercise.plannedSets === 3).length >= 4);
+  assert.ok(longer.estimatedMinutes <= 45);
 });
 
 test('the library filters by athlete setup but can search the full catalog', () => {

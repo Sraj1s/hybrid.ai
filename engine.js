@@ -1,14 +1,8 @@
 const exercises = require('./exercises');
 const { exercisesForProfile } = require('./workoutLibrary');
 
-const resistance = [
-  ['squat', 'strength'],
-  ['hinge', 'hypertrophy'],
-  ['push', 'hypertrophy'],
-  ['pull', 'strength'],
-  ['single-leg', 'hypertrophy'],
-  ['ankle', 'hypertrophy'],
-];
+const fullBodyPatterns = ['squat', 'hinge', 'push', 'pull'];
+const accessoryPatterns = ['single-leg', 'ankle'];
 const library = Object.fromEntries(exercises.map(exercise => [exercise.name, exercise]));
 const landingPractice = {
   ...library['Bodyweight squat'],
@@ -56,15 +50,19 @@ const warmUp = [
 function buildPlan(profile) {
   if (profile?.restriction !== 'No') return { status: 'review', days: [] };
   const sessions = Number(profile.days);
-  const goals = profile.goals;
-  if (![2, 3, 4, 5].includes(sessions) || !Array.isArray(goals) || goals.length < 3 || goals.length > 5) {
+  if (![2, 3, 4, 5].includes(sessions)) {
     return { status: 'incomplete', days: [] };
   }
 
   const minutes = Number(profile.minutes);
   const duration = [30, 45, 60, 75, 90, 120].includes(minutes) ? minutes : 45;
   const beginner = !['Intermediate', 'Advanced'].includes(profile.experience);
-  const pool = exercisesForProfile(profile);
+  const jumpReady = !beginner && profile.jumpExperience === 'regular';
+  const preferences = Array.isArray(profile.goals) ? profile.goals : [];
+  const pool = exercisesForProfile({
+    ...profile,
+    goals: ['Muscle', 'Strength', ...new Set(preferences.filter(goal => !['Muscle', 'Strength'].includes(goal)))],
+  });
 
   const days = Array.from({ length: sessions }, (_, index) => {
     const training = index % 2 === 0 || sessions === 2;
@@ -72,9 +70,9 @@ function buildPlan(profile) {
     const details = training ? [...warmUp] : [];
     let used = training ? warmUp.reduce((total, drill) => total + drill.estimatedMinutes, 0) : 0;
 
-    function add(exercise, block, budget, suggestion, restSeconds, repTarget) {
+    function add(exercise, block, budget, suggestion, restSeconds, repTarget, plannedSets) {
       if (!exercise || budget < 3 || used + budget > duration) return;
-      details.push({ ...exercise, block: block[0].toUpperCase() + block.slice(1), suggestion, restSeconds, repTarget, estimatedMinutes: budget });
+      details.push({ ...exercise, block: block[0].toUpperCase() + block.slice(1), suggestion, restSeconds, repTarget, plannedSets, estimatedMinutes: budget });
       used += budget;
     }
     function pick(pattern) {
@@ -85,7 +83,7 @@ function buildPlan(profile) {
     }
 
     if (training) {
-      if (beginner) {
+      if (!jumpReady) {
         add(landingPractice, landingPractice.block, 3, landingPractice.suggestion, landingPractice.restSeconds);
       } else {
         const landing = {
@@ -99,23 +97,27 @@ function buildPlan(profile) {
         add(landing, 'Plyometrics', 4, '2 sets of 3 small jumps with a full reset. Rest 90–120 seconds.', 90);
       }
       const hold = beginner || cycle % 2 === 0 ? library['Side plank from knees'] : library['Forearm plank'];
-      const strengthFirst = goals.indexOf('Strength');
-      const muscleFirst = goals.indexOf('Muscle');
-      const prioritizeMuscle = muscleFirst >= 0 && (strengthFirst < 0 || muscleFirst < strengthFirst);
-      const order = prioritizeMuscle || cycle % 2 !== 0
-        ? [resistance[1], resistance[3], resistance[2], resistance[0], ...resistance.slice(4)]
-        : resistance;
-      const available = order.map(([pattern, block]) => [pick(pattern), block]).filter(([exercise]) => exercise);
-      const budget = beginner ? 4 : 5;
-      const slots = Math.floor((duration - used - 6) / budget);
-      for (const [exercise, block] of available.slice(0, slots)) {
-        const suggestion = beginner
-          ? '1–2 sets of 8–12 controlled reps. Leave about 3 reps in reserve.'
-          : block === 'strength'
-            ? '2 sets of 5–8 controlled reps. Leave 2–3 reps in reserve. Rest 2 minutes.'
-            : '2–3 sets of 8–15 controlled reps. Leave 2–3 reps in reserve.';
-        const repTarget = beginner ? 12 : block === 'strength' ? 8 : 15;
-        add(exercise, block, budget, suggestion, block === 'strength' ? 120 : 90, repTarget);
+      const order = cycle % 2 === 0 ? fullBodyPatterns : ['hinge', 'push', 'squat', 'pull'];
+      const hasShortSession = duration === 30;
+      const leadLift = order[0];
+      const resistance = [...order, ...accessoryPatterns];
+      const workStart = details.length;
+      for (const pattern of resistance) {
+        const foundation = fullBodyPatterns.includes(pattern);
+        if (!foundation && hasShortSession) continue;
+        const block = pattern === leadLift ? 'strength' : 'hypertrophy';
+        const sets = hasShortSession ? 1 : beginner || !foundation ? 2 : 3;
+        const budget = hasShortSession ? 3 : sets === 3 ? 6 : 4;
+        if (used + budget + 6 > duration) break;
+        const low = block === 'strength' && !beginner ? 5 : 8;
+        const high = block === 'strength' && !beginner ? 8 : 12;
+        const rest = hasShortSession ? 90 : block === 'strength' ? 120 : 90;
+        const reps = sets + (sets === 1 ? ' set' : ' sets') + ' of ' + low + '–' + high + ' reps';
+        add(pick(pattern), block, budget, reps + '. Leave about 2–3 reps in reserve.', rest, high, sets);
+      }
+      const firstLift = details[workStart]?.name;
+      if (firstLift) {
+        details[2] = { ...details[2], instruction: 'Rehearse the landing stance, then do easy practice reps of ' + firstLift + '.' };
       }
       add(hold, 'Isometrics', 3, '2 sets of 15–25 seconds. Breathe throughout. For side plank, hold on each side.', 60);
     } else {
@@ -128,14 +130,14 @@ function buildPlan(profile) {
     add(coolDown, 'Cool-down mobility', 3, '3 minutes at an easy pace.');
     return {
       day: index + 1,
-      focus: training ? 'Full-body resistance and athletic power' : 'Aerobic and movement foundations',
+      focus: training ? 'Full-body resistance and athletic power' : 'Easy aerobic conditioning and balance',
       duration,
       estimatedMinutes: used,
       movements: details.map(exercise => exercise.name),
       details,
     };
   });
-  return { status: 'draft', days };
+  return { status: 'draft', days, optionalConditioning: sessions === 2 };
 }
 
 module.exports = { buildPlan };

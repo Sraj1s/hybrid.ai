@@ -143,6 +143,7 @@ export default function Dashboard({session,styles,plan,profile,onEdit,onLogout})
    {water.error?<Text style={styles.muted}>{water.error}</Text>:null}
   </View>
   <Text style={styles.title}>Training week</Text>
+  {plan.optionalConditioning?<Text style={styles.muted}>Optional on a separate day: easy walking or cycling at a conversational pace.</Text>:null}
   {plan.days.length>0?<View style={styles.choiceList}>{plan.days.map((day,index)=>{
    const done=workouts.some(log=>log.day===date()&&log.payload.session===day.day);
    return <Pressable key={day.day} accessibilityRole="button" onPress={()=>selectSession(index)}
