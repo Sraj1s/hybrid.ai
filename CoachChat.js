@@ -1,3 +1,4 @@
+import CoachAnswer from './CoachAnswer';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -57,7 +58,7 @@ export default function CoachChat({ history, question, onChange, onSend, suggest
           <Ionicons name="sparkles-outline" size={20} color={colors.accent}/>
           <View style={{ flex: 1, gap: 5 }}>
             {item.personalized && <Text style={styles.label}>Uses your training data</Text>}
-            <Text selectable style={[styles.text,{fontWeight:'400',lineHeight:23}]}>{item.answer}</Text>
+            <CoachAnswer answer={item.answer}/>
           </View>
         </View>
       </View>)}
