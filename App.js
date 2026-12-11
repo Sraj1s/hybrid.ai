@@ -1,3 +1,4 @@
+import SignIn from './SignIn';
 import { useTheme, ThemeProvider } from './theme';
 import React,{useEffect,useState} from 'react';
 import {StatusBar,ScrollView,View,Text,TextInput,Pressable} from 'react-native';
@@ -51,13 +52,20 @@ function Training({session,onLogout}){
 }
 
 function AuthApp(){
- const {styles,colors}=useTheme();
- const [session,setSession]=useState(null),[loading,setLoading]=useState(true),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[mode,setMode]=useState('login'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- useEffect(()=>{if(!supabase){setLoading(false);return;}let active=true;supabase.auth.getSession().then(({data,error})=>{if(active){setSession(data.session);if(error)setMessage(error.message);setLoading(false)}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{if(active)setSession(s)});return()=>{active=false;subscription.unsubscribe()}},[]);
- const submit=async()=>{if(!supabase||busy)return;setBusy(true);setMessage('');try{const credentials={email:email.trim(),password};const {data,error}=mode==='login'?await supabase.auth.signInWithPassword(credentials):await supabase.auth.signUp(credentials);if(error)throw error;if(!data.session)setMessage('Check your email to confirm your account, then return to sign in.');setPassword('')}catch(e){setMessage(e.message)}finally{setBusy(false)}};
+ const {styles}=useTheme();
+ const [session,setSession]=useState(null),[loading,setLoading]=useState(true),[message,setMessage]=useState('');
+ useEffect(()=>{
+  if(!supabase){setLoading(false);return;}
+  let active=true;
+  supabase.auth.getSession().then(({data,error})=>{
+   if(active){setSession(data.session);if(error)setMessage(error.message);setLoading(false);}
+  });
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,value)=>{if(active)setSession(value)});
+  return()=>{active=false;subscription.unsubscribe()};
+ },[]);
  if(loading)return <SafeAreaView style={styles.root}><Text style={styles.text}>Loading…</Text></SafeAreaView>;
  if(session)return <Training key={session.user.id} session={session} onLogout={async()=>{const {error}=await supabase.auth.signOut();if(error)setMessage(error.message)}}/>;
- return <SafeAreaView style={styles.root}><ScrollView contentContainerStyle={[styles.content,{paddingTop:64}]} keyboardShouldPersistTaps="handled"><View style={styles.hero}><Ionicons name="flash" size={30} color={colors.accent}/><Text style={styles.brand}>HYBRID.AI</Text><Text style={styles.title}>{mode==='login'?'Welcome back.':'Build your athlete profile.'}</Text></View><Text style={styles.label}>Email</Text><TextInput style={styles.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false}/><Text style={styles.label}>Password</Text><TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"/><Pressable style={[styles.button,{margin:0},(!supabase||busy||!email.trim()||password.length<6)&&{opacity:.4}]} disabled={!supabase||busy||!email.trim()||password.length<6} onPress={submit}><Text style={styles.buttonText}>{busy?'Please wait…':mode==='login'?'Sign in':'Create account'}</Text></Pressable><Pressable onPress={()=>{setMode(mode==='login'?'signup':'login');setMessage('')}}><Text style={styles.accent}>{mode==='login'?'New here? Create account':'Already registered? Sign in'}</Text></Pressable><Text style={styles.muted}>{!supabase?'Missing EXPO_PUBLIC_SUPABASE_KEY in local .env.':message}</Text></ScrollView></SafeAreaView>;
+ return <SignIn initialMessage={message}/>;
 }
 
 export default function App(){return <SafeAreaProvider><ThemeProvider><AppContent/></ThemeProvider></SafeAreaProvider>}

@@ -71,3 +71,17 @@ training, meal logging and optional photo comparisons. Water and photos are
 stored on the current device. Existing workout and meal logs remain under the
 signed-in Supabase account. Apple Health requires a native iOS development build
 with a HealthKit integration and permission flow.
+
+## Google sign-in
+
+Email sign-in and signup are available by default. The Google button is behind
+`EXPO_PUBLIC_GOOGLE_SIGN_IN=true`.
+
+1. Create a Web application OAuth client in Google Auth Platform. Register
+   `https://osgeutnplzfqfulxrqpl.supabase.co/auth/v1/callback` as its authorized redirect URI.
+2. Enable the Google provider in Supabase using its client ID and secret. Keep
+   the secret in Supabase. Add `hybridai://auth/callback` to Supabase's redirect allowlist.
+3. Use a native Hybrid.ai development build with the registered `hybridai` scheme.
+   A compatible WebCrypto implementation with secure randomness and SHA-256 is
+   required before enabling the flag. The client refuses plain PKCE.
+4. Verify signup, sign-in and cancellation with a Google test account before publishing.
